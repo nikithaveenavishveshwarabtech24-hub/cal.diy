@@ -76,6 +76,11 @@ const getTabs = (
           href: "/settings/my-account/push-notifications",
           trackingMetadata: { section: "my_account", page: "push_notifications" },
         },
+        {
+          name: "subscription",
+          href: "/settings/my-account/subscription",
+          trackingMetadata: { section: "my_account", page: "subscription" },
+        },
         // TODO
         // { name: "referrals", href: "/settings/my-account/referrals" },
       ],

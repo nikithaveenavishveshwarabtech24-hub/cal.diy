@@ -58,6 +58,13 @@ enum CreationSource {
   WEBAPP @map("webapp")
 }
 
+enum SubscriptionPlan {
+  FREE
+  PRO
+  TEAM
+  ENTERPRISE
+}
+
 model Host {
   user             User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId           Int
@@ -507,6 +514,7 @@ model User {
   agents                         Agent[]
   oAuthClients                   OAuthClient[]
   holidaySettings                UserHolidaySettings?
+  subscription                   Subscription?
 
   autoOptInFeatures Boolean @default(false)
 
@@ -619,8 +627,7 @@ model Team {
   agents                 Agent[]
   bookingReports         BookingReport[]
   wrongAssignmentReports WrongAssignmentReport[]
-
-  features TeamFeatures[]
+  features               TeamFeatures[]
 
   /// @zod.import(["import { intervalLimitsType } from '../../zod-utils'"]).custom.use(intervalLimitsType)
   bookingLimits                Json?
@@ -628,6 +635,7 @@ model Team {
   internalNotePresets          InternalNotePreset[]
   creditBalance                CreditBalance?
   organizationOnboarding       OrganizationOnboarding?
+  subscription                 Subscription?
 
   // note(Lauris): if a Team has parentId it is a team, if parentId is null it is an organization, but if parentId is null and managedOrganization is set,
   // it means that it is an organization managed by another organization.
@@ -647,6 +655,20 @@ model Team {
 
   @@unique([slug, parentId])
   @@index([parentId])
+}
+
+model Subscription {
+  id        String           @id @default(cuid())
+  plan      SubscriptionPlan @default(FREE)
+  userId    Int?             @unique
+  teamId    Int?             @unique
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+  team Team? @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@index([plan])
 }
 
 model CreditBalance {
