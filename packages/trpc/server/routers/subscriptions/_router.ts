@@ -10,9 +10,9 @@ const subscriptionService: SubscriptionService = new SubscriptionService(
   new PrismaSubscriptionRepository(prisma)
 );
 
-const planSchema = z.enum(SUBSCRIPTION_PLANS) as z.ZodEnum<typeof SUBSCRIPTION_PLANS>;
+const planSchema = z.enum(SUBSCRIPTION_PLANS);
 
-export const subscriptionRouter: ReturnType<typeof router> = router({
+export const subscriptionRouter = router({
   current: authedProcedure
     .input(z.object({ teamId: z.number().int().positive().optional() }).optional())
     .query(({ ctx, input }) => subscriptionService.getForUser(ctx.user.id, input?.teamId)),
